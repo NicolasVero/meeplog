@@ -55,7 +55,11 @@ export default function PlayForm({ nightId, players, play, onSuccess }: Props) {
     const ids = form.values[field].filter((id) => id !== playerId);
     form.setFieldValue(field, checked ? [...ids, playerId] : ids);
     // A player who did not play cannot win; a winner obviously played.
-    if (field === 'played' && !checked) form.setFieldValue('winners', form.values.winners.filter((id) => id !== playerId));
+    if (field === 'played' && !checked)
+      form.setFieldValue(
+        'winners',
+        form.values.winners.filter((id) => id !== playerId),
+      );
     if (field === 'winners' && checked && !form.values.played.includes(playerId)) {
       form.setFieldValue('played', [...form.values.played, playerId]);
     }

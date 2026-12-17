@@ -1,14 +1,7 @@
 import prisma from '../prisma';
 import { HttpError } from '../common/errors';
 import { bggGet } from './bgg.client';
-import {
-  parseCollection,
-  parseSearch,
-  parseThings,
-  sortSearchResults,
-  type BggGame,
-  type BggSearchResult,
-} from './bgg.parser';
+import { parseCollection, parseSearch, parseThings, sortSearchResults, type BggGame, type BggSearchResult } from './bgg.parser';
 
 const THINGS_PER_REQUEST = 20; // BGG limit for /thing
 

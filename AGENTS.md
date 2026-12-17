@@ -12,7 +12,8 @@ Node : version du `.nvmrc`. Base de données : `docker compose up -d`.
 
 | Où | Commande | Rôle |
 | --- | --- | --- |
-| `/` | `npm run lint` | ESLint, front et serveur |
+| `/` | `npm run lint` | Oxlint, front et serveur |
+| `/` | `npm run format` | Formatage Oxfmt, front et serveur |
 | `/` | `npm test` | Tests du front uniquement |
 | `/` | `npm run build` | Types + build du front |
 | `/` | `npx knip` | Code et dépendances inutilisés |
@@ -20,15 +21,16 @@ Node : version du `.nvmrc`. Base de données : `docker compose up -d`.
 | `/server` | `npm test` | Tests du serveur |
 
 Avant de terminer une tâche, lancer celles qui concernent les fichiers modifiés.
-Le pre-commit ne couvre ni ESLint, ni les types, ni les tests du serveur.
+Le pre-commit ne couvre ni le lint, ni le formatage, ni les types, ni les tests du serveur.
 
 ## Base de données
 
-- Le projet n'utilise pas de migrations : `server/prisma/schema.prisma` fait référence, et `npm run db:push` l'applique à la base.
-- Ne jamais créer de migration (`prisma migrate`) sans demande explicite de l'utilisateur.
-- Ne lancer aucune commande qui modifie la base (`db:push`, `db:seed`, `db:reset`, SQL) sans demande explicite.
-- Si une tâche demande de modifier `schema.prisma`, le faire, puis signaler que la base reste à mettre à jour. `npm run db:generate` met à jour les types sans toucher à la base.
-- `npm run db:reset` efface toute la base sans demander de confirmation.
+- Toute modification de `server/prisma/schema.prisma` doit être accompagnée d'une migration, dans le même commit.
+- Ne lancer aucune commande qui modifie la base (`db:migrate`, `db:deploy`, `db:seed`, `db:reset`, SQL) sans l'accord de l'utilisateur. `npm run db:generate` met à jour les types sans toucher à la base.
+- Créer une migration depuis `/server` avec `npm run db:migrate -- --name <nom>`. La commande est interactive : si elle refuse de se lancer, demander à l'utilisateur de l'exécuter.
+- Si elle propose de réinitialiser la base, refuser et prévenir l'utilisateur.
+- Ne pas utiliser `prisma db push`, qui modifie la base sans créer de migration.
+- Ne jamais modifier ni supprimer une migration déjà committée, en créer une nouvelle.
 
 ## Serveur
 

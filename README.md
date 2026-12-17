@@ -18,7 +18,7 @@ Prérequis : Node 20+ et une base PostgreSQL.
 cd server
 npm install
 # server/.env : DATABASE_URL, PORT=4000, BGG_API_TOKEN et BGG_USERNAME
-npm run db:push    # crée les tables
+npm run db:deploy  # crée les tables (applique les migrations)
 npm run db:seed    # données de démo (optionnel)
 npm run dev        # http://localhost:4000
 
@@ -44,9 +44,12 @@ En dev, Vite redirige `/api/*` vers `http://localhost:4000` (voir `vite.config.t
 | --- | --- |
 | `npm run dev` | Serveur de dev Vite |
 | `npm run build` | Vérification TypeScript + build de production |
-| `npm run lint` | ESLint |
+| `npm run lint` | Oxlint, front et serveur |
+| `npm run format` | Formate le code avec Oxfmt, front et serveur (`npm run format:check` pour vérifier sans modifier) |
 | `npm test` | Tests unitaires Vitest (aussi dans `server/`) ; `npm run test:watch` pour les relancer à chaque modification |
-| `server: npm run db:reset` | Réinitialise la base et relance le seed |
+| `server: npm run db:migrate` | Crée et applique une migration après une modification de `schema.prisma` |
+| `server: npm run db:deploy` | Applique les migrations existantes (premier lancement, ou après un `git pull`) |
+| `server: npm run db:reset` | Efface la base, rejoue les migrations et relance le seed (demande confirmation) |
 
 Le dossier `server/requests` contient des requêtes `.http` pour tester l'API à la main.
 

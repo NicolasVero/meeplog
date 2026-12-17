@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { boardGame, play, player } from '../fixtures';
-import {
-  playedScores,
-  scoreSheet,
-  toFormValues,
-  toInput,
-  validate,
-  type FormValues,
-} from '../../src/components/PlayForm.logic';
+import { playedScores, scoreSheet, toFormValues, toInput, validate, type FormValues } from '../../src/components/PlayForm.logic';
 
 const azul = boardGame({ id: 7, title: 'Azul', minPlayers: 2, maxPlayers: 4 });
 const codenames = boardGame({ id: 8, title: 'Codenames', minPlayers: 2, maxPlayers: 8, scoringMode: 'WINNER_ONLY' });

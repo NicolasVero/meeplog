@@ -113,9 +113,7 @@ export async function findLeaderboard(): Promise<LeaderboardEntry[]> {
 
   return [...byPlayer.values()]
     .map((entry) => ({ ...entry, winRate: entry.wins / entry.plays }))
-    .sort(
-      (a, b) => b.wins - a.wins || b.winRate - a.winRate || a.player.name.localeCompare(b.player.name),
-    );
+    .sort((a, b) => b.wins - a.wins || b.winRate - a.winRate || a.player.name.localeCompare(b.player.name));
 }
 
 export type Rival = { opponent: Player; plays: number; wins: number; losses: number; ties: number };
@@ -150,7 +148,5 @@ export async function findRivals(id: number): Promise<Rival[]> {
     }
   }
 
-  return [...rivals.values()].sort(
-    (a, b) => b.plays - a.plays || a.opponent.name.localeCompare(b.opponent.name),
-  );
+  return [...rivals.values()].sort((a, b) => b.plays - a.plays || a.opponent.name.localeCompare(b.opponent.name));
 }
