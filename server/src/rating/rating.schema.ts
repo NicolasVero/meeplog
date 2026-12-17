@@ -8,5 +8,3 @@ export const ratingParamsSchema = z.object({
 export const upsertRatingSchema = z.object({
   value: z.number().int().min(1).max(10),
 });
-
-export type UpsertRatingInput = z.infer<typeof upsertRatingSchema>;

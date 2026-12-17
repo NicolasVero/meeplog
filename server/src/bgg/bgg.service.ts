@@ -17,7 +17,7 @@ export async function searchGames(query: string, limit = 20): Promise<BggSearchR
   return sortSearchResults(query, results).slice(0, limit);
 }
 
-export async function fetchGames(ids: number[]): Promise<BggGame[]> {
+async function fetchGames(ids: number[]): Promise<BggGame[]> {
   const games: BggGame[] = [];
   for (let i = 0; i < ids.length; i += THINGS_PER_REQUEST) {
     const batch = ids.slice(i, i + THINGS_PER_REQUEST);

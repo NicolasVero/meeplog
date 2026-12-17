@@ -4,7 +4,6 @@
   "description": "Backend pour Meeplog",
   "license": "ISC",
   "type": "module",
-  "main": "index.ts",
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "typecheck": "tsc --noEmit && tsc -p tests",

@@ -46,7 +46,7 @@ export type CreatePlayerInput = { name: string };
 export type UpdatePlayerInput = Partial<CreatePlayerInput>;
 
 // score is null for games without scores; won is only meaningful for winner-only and cooperative games.
-export type PlayScore = { player: Player; score: number | null; won: boolean };
+type PlayScore = { player: Player; score: number | null; won: boolean };
 
 export type Play = {
   id: number;

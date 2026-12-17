@@ -2,7 +2,7 @@ import type { FormErrors } from '@mantine/form';
 import type { BoardGame, CreateBoardGameInput, ScoringMode } from '../api/types';
 
 /** BGG data that is not edited by hand, kept as-is while the game stays linked. */
-export type BggLink = {
+type BggLink = {
   bggId: number;
   thumbnailUrl: string | null;
   imageUrl: string | null;

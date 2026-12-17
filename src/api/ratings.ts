@@ -4,7 +4,7 @@ import { boardGameKeys } from './board-games';
 import { playerKeys } from './players';
 import type { Rating } from './types';
 
-export const ratingKeys = {
+const ratingKeys = {
   byPlayer: (playerId: number) => [...playerKeys.detail(playerId), 'ratings'] as const,
 };
 

@@ -20,6 +20,7 @@ export const gameNightPlayerParamsSchema = z.object({
   playerId: z.coerce.number().int().positive(),
 });
 
+/** @public Only used to infer the type below. */
 export const gameNightSchema = z.object({
   id: z.number(),
   date: z.date(),
@@ -30,6 +31,7 @@ export const gameNightSchema = z.object({
   plays: z.array(playSchema),
 });
 
+/** @public Only used to infer the type below. */
 export const gameNightSummarySchema = gameNightSchema.omit({ plays: true }).extend({
   playCount: z.number(),
 });

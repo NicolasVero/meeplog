@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { nonEmpty } from '../common/schemas';
 
 // How the winner of a play is decided (see common/scoring.ts).
-export const scoringModeSchema = z.enum(['HIGHEST_WINS', 'LOWEST_WINS', 'WINNER_ONLY', 'COOPERATIVE']);
+const scoringModeSchema = z.enum(['HIGHEST_WINS', 'LOWEST_WINS', 'WINNER_ONLY', 'COOPERATIVE']);
 
 const boardGameBaseSchema = z.object({
   title: z.string().trim().min(1),
