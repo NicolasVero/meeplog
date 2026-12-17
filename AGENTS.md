@@ -21,7 +21,7 @@ Node : version du `.nvmrc`. Base de données : `docker compose up -d`.
 | `/server` | `npm test` | Tests du serveur |
 
 Avant de terminer une tâche, lancer celles qui concernent les fichiers modifiés.
-Le pre-commit ne couvre ni le lint, ni le formatage, ni les types, ni les tests du serveur.
+Le pre-commit lance le lint, la vérification du formatage, les tests du front et Knip, mais ni les types, ni les tests du serveur.
 
 ## Base de données
 
