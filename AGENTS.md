@@ -1,0 +1,55 @@
+# Meeplog
+
+Carnet de soirées jeux de société : soirées, parties, scores, classements.
+Deux packages npm indépendants, chacun avec son `package.json` :
+
+- `/` : front React 19, Vite, Mantine, TanStack Query, React Router
+- `/server` : API Express 5, Zod, Prisma, PostgreSQL
+
+## Commandes
+
+Node : version du `.nvmrc`. Base de données : `docker compose up -d`.
+
+| Où | Commande | Rôle |
+| --- | --- | --- |
+| `/` | `npm run lint` | ESLint, front et serveur |
+| `/` | `npm test` | Tests du front uniquement |
+| `/` | `npm run build` | Types + build du front |
+| `/` | `npx knip` | Code et dépendances inutilisés |
+| `/server` | `npm run typecheck` | Types du serveur |
+| `/server` | `npm test` | Tests du serveur |
+
+Avant de terminer une tâche, lancer celles qui concernent les fichiers modifiés.
+Le pre-commit ne couvre ni ESLint, ni les types, ni les tests du serveur.
+
+## Base de données
+
+- Le projet n'utilise pas de migrations : `server/prisma/schema.prisma` fait référence, et `npm run db:push` l'applique à la base.
+- Ne jamais créer de migration (`prisma migrate`) sans demande explicite de l'utilisateur.
+- Ne lancer aucune commande qui modifie la base (`db:push`, `db:seed`, `db:reset`, SQL) sans demande explicite.
+- Si une tâche demande de modifier `schema.prisma`, le faire, puis signaler que la base reste à mettre à jour. `npm run db:generate` met à jour les types sans toucher à la base.
+- `npm run db:reset` efface toute la base sans demander de confirmation.
+
+## Serveur
+
+- Un dossier par ressource : `routes` (validation) → `controller` (HTTP) → `service` (Prisma, métier).
+- Valider les entrées dans les routes avec `validateParams` / `validateBody` et un schéma Zod.
+- Les types viennent des schémas via `z.infer`.
+- Pour une erreur métier, lancer `HttpError` : `errorHandler` gère la réponse.
+- Déclarer les routes fixes (`/leaderboard`) avant `/:id`.
+- Les règles de victoire sont dans `server/src/common/scoring.ts`, avec un miroir côté front dans `src/utils/scoring.ts` : modifier les deux ensemble.
+
+## Front
+
+- Appels API dans `src/api`, un fichier par ressource, jamais de `fetch` dans un composant.
+- Après une mutation, invalider les query keys de la ressource.
+- `src/api/types.ts` est écrit à la main : le mettre à jour quand l'API change.
+- Formulaires avec `@mantine/form`, logique pure dans `*.logic.ts`, testée dans `tests/`.
+- Un même formulaire sert à créer et à modifier.
+
+## Règles
+
+- Commentaires du code et messages d'erreur de l'API en anglais.
+- Ne jamais committer `.env` ni exposer `BGG_API_TOKEN` côté front.
+- La synchro BGG va de BGG vers la base et ne supprime jamais de jeu.
+- Pas de nouvelle dépendance sans demander.
