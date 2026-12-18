@@ -11,13 +11,16 @@ Carnet de soirées jeux de société : on enregistre les soirées, les jeux jou�
 
 ## Démarrer
 
-Prérequis : Node 20+ et une base PostgreSQL.
+Prérequis : Node, dans la version du `.nvmrc` (`nvm install` l'installe), et Docker pour PostgreSQL.
 
 ```bash
+# Base de données (à la racine)
+docker compose up -d
+
 # API
 cd server
 npm install
-# server/.env : DATABASE_URL, PORT=4000, BGG_API_TOKEN et BGG_USERNAME
+cp .env.example .env   # puis renseigner BGG_USERNAME et BGG_API_TOKEN (optionnel)
 npm run db:deploy  # crée les tables (applique les migrations)
 npm run db:seed    # données de démo (optionnel)
 npm run dev        # http://localhost:4000
