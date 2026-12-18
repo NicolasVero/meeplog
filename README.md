@@ -69,3 +69,7 @@ Conventions :
 - Un même formulaire sert à la création et à la modification : il reçoit l'entité en prop optionnelle.
 - Les pages de détail chargent la donnée, puis montent le formulaire une fois qu'elle est disponible, ce qui évite un `useEffect` pour initialiser les valeurs.
 - Après une mutation, on invalide les query keys de la ressource concernée.
+
+## Licence
+
+MIT, voir [LICENSE](LICENSE).

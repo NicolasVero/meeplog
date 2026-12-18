@@ -2,7 +2,7 @@
   "name": "meeplog-server",
   "version": "1.0.0",
   "description": "Backend pour Meeplog",
-  "license": "ISC",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
