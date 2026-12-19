@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(npm run lint)",
+      "Bash(npm run format:check)",
+      "Bash(npm test)",
+      "Bash(npm run build)",
+      "Bash(npm run typecheck)",
+      "Bash(npx knip)",
+      "PowerShell(npm run lint)",
+      "PowerShell(npm run format:check)",
+      "PowerShell(npm test)",
+      "PowerShell(npm run build)",
+      "PowerShell(npm run typecheck)",
+      "PowerShell(npx knip)"
+    ],
+    "ask": [
+      "Bash(npm run db:migrate*)",
+      "Bash(npm run db:deploy*)",
+      "Bash(npm run db:seed*)",
+      "Bash(npx prisma migrate dev*)",
+      "Bash(npx prisma migrate deploy*)",
+      "Bash(npx prisma db seed*)",
+      "PowerShell(npm run db:migrate*)",
+      "PowerShell(npm run db:deploy*)",
+      "PowerShell(npm run db:seed*)",
+      "PowerShell(npx prisma migrate dev*)",
+      "PowerShell(npx prisma migrate deploy*)",
+      "PowerShell(npx prisma db seed*)"
+    ],
+    "deny": [
+      "Bash(npm run db:reset*)",
+      "Bash(npx prisma migrate reset*)",
+      "Bash(npx prisma db push*)",
+      "PowerShell(npm run db:reset*)",
+      "PowerShell(npx prisma migrate reset*)",
+      "PowerShell(npx prisma db push*)",
+      "Read(./server/.env)"
+    ]
+  },
+  "extraKnownMarketplaces": {
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "ponytail@ponytail": true
+  }
+}

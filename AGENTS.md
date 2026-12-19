@@ -56,3 +56,4 @@ Le pre-commit lance le lint, la vérification du formatage, les tests du front e
 - Ne jamais committer `.env` ni exposer `BGG_API_TOKEN` côté front.
 - La synchro BGG va de BGG vers la base et ne supprime jamais de jeu.
 - Pas de nouvelle dépendance sans demander.
+- Les conventions de ce fichier priment sur le plugin ponytail : simplifier le code, mais garder le découpage, la validation et les tests.
