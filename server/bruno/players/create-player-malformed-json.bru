@@ -1,0 +1,20 @@
+meta {
+  name: JSON malformé (400)
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{base}}/players
+  body: json
+  auth: none
+}
+
+body:json {
+  { "name": "Alice",
+}
+
+assert {
+  res.status: eq 400
+  res.body.error: eq Invalid JSON
+}

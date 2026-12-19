@@ -1,0 +1,16 @@
+meta {
+  name: Notes du joueur
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{base}}/players/{{playerId}}/ratings
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body[0].value: eq 8
+}

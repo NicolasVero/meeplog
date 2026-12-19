@@ -1,0 +1,20 @@
+meta {
+  name: Noter un jeu (crée ou remplace)
+  type: http
+  seq: 6
+}
+
+put {
+  url: {{base}}/players/{{playerId}}/ratings/{{seedBoardGameId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  { "value": 8 }
+}
+
+assert {
+  res.status: eq 200
+  res.body.value: eq 8
+}

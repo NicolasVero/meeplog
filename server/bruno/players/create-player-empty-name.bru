@@ -1,0 +1,19 @@
+meta {
+  name: Nom vide (400)
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{base}}/players
+  body: json
+  auth: none
+}
+
+body:json {
+  { "name": "   " }
+}
+
+assert {
+  res.status: eq 400
+}

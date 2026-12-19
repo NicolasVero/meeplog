@@ -1,0 +1,19 @@
+meta {
+  name: PATCH sans aucun champ (400)
+  type: http
+  seq: 12
+}
+
+patch {
+  url: {{base}}/players/{{playerId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.status: eq 400
+}

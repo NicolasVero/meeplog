@@ -1,0 +1,20 @@
+meta {
+  name: Renommer le joueur
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{base}}/players/{{playerId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  { "name": "Alicia" }
+}
+
+assert {
+  res.status: eq 200
+  res.body.name: eq Alicia
+}

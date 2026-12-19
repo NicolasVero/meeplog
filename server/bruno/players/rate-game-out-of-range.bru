@@ -1,0 +1,19 @@
+meta {
+  name: Note hors bornes (400)
+  type: http
+  seq: 8
+}
+
+put {
+  url: {{base}}/players/{{playerId}}/ratings/{{seedBoardGameId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  { "value": 11 }
+}
+
+assert {
+  res.status: eq 400
+}

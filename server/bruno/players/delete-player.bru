@@ -1,0 +1,15 @@
+meta {
+  name: Supprimer le joueur créé
+  type: http
+  seq: 18
+}
+
+delete {
+  url: {{base}}/players/{{playerId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+}

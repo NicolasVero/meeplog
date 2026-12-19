@@ -1,0 +1,16 @@
+meta {
+  name: Jeux joués par le joueur du seed
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{base}}/players/{{seedPlayerId}}/games
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}
