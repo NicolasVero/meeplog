@@ -1,0 +1,15 @@
+meta {
+  name: Retirer Charlie
+  type: http
+  seq: 7
+}
+
+delete {
+  url: {{base}}/game-nights/{{gameNightId}}/players/{{charlieId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+}

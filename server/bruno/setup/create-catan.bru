@@ -1,0 +1,23 @@
+meta {
+  name: Créer Catan
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{base}}/board-games
+  body: json
+  auth: none
+}
+
+body:json {
+  { "title": "Catan (Bruno)", "minPlayers": 3, "maxPlayers": 4 }
+}
+
+vars:post-response {
+  catanId: res.body.id
+}
+
+assert {
+  res.status: eq 201
+}

@@ -1,0 +1,15 @@
+meta {
+  name: Supprimer Charlie
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{base}}/players/{{charlieId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+}

@@ -1,0 +1,15 @@
+meta {
+  name: Retirer un joueur qui a un score (409)
+  type: http
+  seq: 11
+}
+
+delete {
+  url: {{base}}/game-nights/{{setupNightId}}/players/{{charlieId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 409
+}

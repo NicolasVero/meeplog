@@ -1,0 +1,15 @@
+meta {
+  name: Ajouter Charlie
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{base}}/game-nights/{{gameNightId}}/players/{{charlieId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+}

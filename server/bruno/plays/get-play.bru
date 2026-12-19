@@ -1,0 +1,18 @@
+meta {
+  name: Récupérer la partie (scores triés)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{base}}/plays/{{playId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.scores[0].score: eq 10
+  res.body.scores[1].score: eq 8
+  res.body.scores[2].score: eq 7
+}

@@ -54,7 +54,9 @@ En dev, Vite redirige `/api/*` vers `http://localhost:4000` (voir `vite.config.t
 | `server: npm run db:deploy` | Applique les migrations existantes (premier lancement, ou après un `git pull`) |
 | `server: npm run db:reset` | Efface la base, rejoue les migrations et relance le seed (demande confirmation) |
 
-Le dossier `server/requests` contient des requêtes `.http` pour tester l'API à la main.
+Le dossier `server/bruno` contient une collection [Bruno](https://www.usebruno.com) pour tester l'API à la main : l'ouvrir avec « Open Collection » et choisir l'environnement `local`.
+Lancer d'abord le dossier `setup`, qui crée les données utilisées par les autres requêtes, et terminer par `cleanup`, qui les supprime.
+Pour tout exécuter en ligne de commande, depuis `server/bruno` : `npx @usebruno/cli run -r --env local`.
 
 ## Organisation du front
 

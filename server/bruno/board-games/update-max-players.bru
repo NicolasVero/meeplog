@@ -1,0 +1,21 @@
+meta {
+  name: Modifier seulement le nombre max de joueurs
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{base}}/board-games/{{boardGameId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  { "maxPlayers": 6 }
+}
+
+assert {
+  res.status: eq 200
+  res.body.maxPlayers: eq 6
+  res.body.minPlayers: eq 3
+}

@@ -1,0 +1,23 @@
+meta {
+  name: Créer Bob
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base}}/players
+  body: json
+  auth: none
+}
+
+body:json {
+  { "name": "Bob (Bruno)" }
+}
+
+vars:post-response {
+  bobId: res.body.id
+}
+
+assert {
+  res.status: eq 201
+}

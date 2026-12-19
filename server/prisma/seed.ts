@@ -1,4 +1,4 @@
-// Données de test pour les fichiers requests/*.http.
+// Données de test pour le développement.
 // À lancer sur une base vide (npm run db:reset) pour avoir des ids prévisibles :
 //   Joueurs : 1 Alice, 2 Bob, 3 Charlie, 4 Intrus
 //   Jeux    : 1 Catan, 2 Azul

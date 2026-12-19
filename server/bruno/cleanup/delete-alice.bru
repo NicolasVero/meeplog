@@ -1,0 +1,15 @@
+meta {
+  name: Supprimer Alice
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{base}}/players/{{aliceId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+}

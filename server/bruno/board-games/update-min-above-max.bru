@@ -1,0 +1,19 @@
+meta {
+  name: PATCH minPlayers au-dessus du maxPlayers existant (400)
+  type: http
+  seq: 8
+}
+
+patch {
+  url: {{base}}/board-games/{{boardGameId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  { "minPlayers": 7 }
+}
+
+assert {
+  res.status: eq 400
+}

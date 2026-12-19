@@ -1,0 +1,19 @@
+meta {
+  name: PATCH avec jeu inexistant (404)
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{base}}/plays/{{playId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  { "boardGameId": 999999 }
+}
+
+assert {
+  res.status: eq 404
+}

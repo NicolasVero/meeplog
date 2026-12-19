@@ -1,0 +1,19 @@
+meta {
+  name: Champ manquant (400)
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{base}}/board-games
+  body: json
+  auth: none
+}
+
+body:json {
+  { "title": "Bug" }
+}
+
+assert {
+  res.status: eq 400
+}

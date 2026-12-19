@@ -1,0 +1,16 @@
+meta {
+  name: Statistiques d'un jeu (notes, soirées, joueurs)
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{base}}/board-games/{{catanId}}/stats
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.players: length 3
+}

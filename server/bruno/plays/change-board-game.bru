@@ -1,0 +1,20 @@
+meta {
+  name: Changer le jeu de la partie
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{base}}/plays/{{playId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  { "boardGameId": {{azulId}} }
+}
+
+assert {
+  res.status: eq 200
+  res.body.boardGame.title: eq Azul (Bruno)
+}

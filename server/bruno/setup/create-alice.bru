@@ -1,0 +1,23 @@
+meta {
+  name: Créer Alice
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{base}}/players
+  body: json
+  auth: none
+}
+
+body:json {
+  { "name": "Alice (Bruno)" }
+}
+
+vars:post-response {
+  aliceId: res.body.id
+}
+
+assert {
+  res.status: eq 201
+}

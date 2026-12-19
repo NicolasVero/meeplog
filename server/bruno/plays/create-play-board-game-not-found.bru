@@ -1,0 +1,25 @@
+meta {
+  name: Jeu inexistant (404)
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{base}}/plays
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "gameNightId": {{setupNightId}},
+    "boardGameId": 999999,
+    "scores": [
+      { "playerId": {{aliceId}}, "score": 3 }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 404
+}

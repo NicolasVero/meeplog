@@ -1,0 +1,16 @@
+meta {
+  name: Récupérer le jeu créé
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{base}}/board-games/{{boardGameId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.title: eq Catan
+}

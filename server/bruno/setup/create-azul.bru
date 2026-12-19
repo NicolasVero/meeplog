@@ -1,0 +1,23 @@
+meta {
+  name: Créer Azul
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{base}}/board-games
+  body: json
+  auth: none
+}
+
+body:json {
+  { "title": "Azul (Bruno)", "minPlayers": 2, "maxPlayers": 4 }
+}
+
+vars:post-response {
+  azulId: res.body.id
+}
+
+assert {
+  res.status: eq 201
+}

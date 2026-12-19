@@ -1,0 +1,15 @@
+meta {
+  name: Ajouter un joueur inexistant (409)
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{base}}/game-nights/{{gameNightId}}/players/999999
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 409
+}

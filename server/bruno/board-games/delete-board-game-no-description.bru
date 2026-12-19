@@ -1,0 +1,15 @@
+meta {
+  name: Supprimer le jeu sans description
+  type: http
+  seq: 14
+}
+
+delete {
+  url: {{base}}/board-games/{{boardGameNoDescriptionId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+}

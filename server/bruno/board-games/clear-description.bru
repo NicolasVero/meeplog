@@ -1,0 +1,20 @@
+meta {
+  name: Effacer la description
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{base}}/board-games/{{boardGameId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  { "description": null }
+}
+
+assert {
+  res.status: eq 200
+  res.body.description: isNull
+}

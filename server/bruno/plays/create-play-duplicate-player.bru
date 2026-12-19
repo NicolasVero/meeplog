@@ -1,0 +1,26 @@
+meta {
+  name: Même joueur deux fois (400)
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{base}}/plays
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "gameNightId": {{setupNightId}},
+    "boardGameId": {{catanId}},
+    "scores": [
+      { "playerId": {{aliceId}}, "score": 3 },
+      { "playerId": {{aliceId}}, "score": 4 }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 400
+}

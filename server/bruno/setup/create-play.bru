@@ -1,0 +1,27 @@
+meta {
+  name: Créer la partie
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{base}}/plays
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "gameNightId": {{setupNightId}},
+    "boardGameId": {{catanId}},
+    "scores": [
+      { "playerId": {{aliceId}}, "score": 10 },
+      { "playerId": {{bobId}}, "score": 7 },
+      { "playerId": {{charlieId}}, "score": 8 }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 201
+}

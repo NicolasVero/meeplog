@@ -1,0 +1,15 @@
+meta {
+  name: Supprimer la soirée et sa partie
+  type: http
+  seq: 1
+}
+
+delete {
+  url: {{base}}/game-nights/{{setupNightId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+}

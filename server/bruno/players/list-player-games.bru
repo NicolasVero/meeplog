@@ -1,16 +1,16 @@
 meta {
-  name: Jeux joués par le joueur du seed
+  name: Jeux joués par Alice
   type: http
   seq: 5
 }
 
 get {
-  url: {{base}}/players/{{seedPlayerId}}/games
+  url: {{base}}/players/{{aliceId}}/games
   body: none
   auth: none
 }
 
 assert {
   res.status: eq 200
-  res.body: isArray
+  res.body[0].plays: eq 1
 }

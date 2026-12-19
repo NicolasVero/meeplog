@@ -1,0 +1,20 @@
+meta {
+  name: Effacer le lieu
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{base}}/game-nights/{{gameNightId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  { "location": null }
+}
+
+assert {
+  res.status: eq 200
+  res.body.location: isNull
+}

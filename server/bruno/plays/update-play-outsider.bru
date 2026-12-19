@@ -1,0 +1,23 @@
+meta {
+  name: PATCH avec joueur hors soirée (400)
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{base}}/plays/{{playId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "scores": [
+      { "playerId": {{outsiderId}}, "score": 3 }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 400
+}

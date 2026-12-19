@@ -1,0 +1,15 @@
+meta {
+  name: Supprimer Intrus
+  type: http
+  seq: 7
+}
+
+delete {
+  url: {{base}}/players/{{outsiderId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+}

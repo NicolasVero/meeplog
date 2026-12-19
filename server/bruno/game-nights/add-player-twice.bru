@@ -1,0 +1,15 @@
+meta {
+  name: Ajouter Alice une 2e fois (409)
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{base}}/game-nights/{{gameNightId}}/players/{{aliceId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 409
+}

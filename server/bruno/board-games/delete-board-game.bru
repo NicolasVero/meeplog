@@ -1,0 +1,15 @@
+meta {
+  name: Supprimer le jeu créé
+  type: http
+  seq: 13
+}
+
+delete {
+  url: {{base}}/board-games/{{boardGameId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+}

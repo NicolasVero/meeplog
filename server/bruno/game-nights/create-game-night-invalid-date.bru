@@ -1,0 +1,19 @@
+meta {
+  name: Date invalide (400)
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{base}}/game-nights
+  body: json
+  auth: none
+}
+
+body:json {
+  { "date": "pas une date", "playerIds": [{{aliceId}}] }
+}
+
+assert {
+  res.status: eq 400
+}

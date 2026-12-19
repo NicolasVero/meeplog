@@ -1,0 +1,19 @@
+meta {
+  name: PATCH d'une partie inexistante (404)
+  type: http
+  seq: 8
+}
+
+patch {
+  url: {{base}}/plays/999999
+  body: json
+  auth: none
+}
+
+body:json {
+  { "boardGameId": {{azulId}} }
+}
+
+assert {
+  res.status: eq 404
+}

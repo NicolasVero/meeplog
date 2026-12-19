@@ -1,0 +1,15 @@
+meta {
+  name: Supprimer la partie à 2
+  type: http
+  seq: 18
+}
+
+delete {
+  url: {{base}}/plays/{{playSubsetId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 204
+}

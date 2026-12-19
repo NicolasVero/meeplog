@@ -1,0 +1,15 @@
+meta {
+  name: Partie inexistante (404)
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{base}}/plays/999999
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}

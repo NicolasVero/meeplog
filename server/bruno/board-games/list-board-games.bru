@@ -1,0 +1,16 @@
+meta {
+  name: Lister les jeux
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{base}}/board-games
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}

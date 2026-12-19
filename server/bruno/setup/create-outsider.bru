@@ -1,0 +1,23 @@
+meta {
+  name: Créer Intrus
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{base}}/players
+  body: json
+  auth: none
+}
+
+body:json {
+  { "name": "Intrus (Bruno)" }
+}
+
+vars:post-response {
+  outsiderId: res.body.id
+}
+
+assert {
+  res.status: eq 201
+}

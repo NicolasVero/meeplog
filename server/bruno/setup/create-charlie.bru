@@ -1,0 +1,23 @@
+meta {
+  name: Créer Charlie
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base}}/players
+  body: json
+  auth: none
+}
+
+body:json {
+  { "name": "Charlie (Bruno)" }
+}
+
+vars:post-response {
+  charlieId: res.body.id
+}
+
+assert {
+  res.status: eq 201
+}

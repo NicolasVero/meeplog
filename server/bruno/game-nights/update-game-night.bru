@@ -1,0 +1,21 @@
+meta {
+  name: Modifier le lieu et les notes
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{base}}/game-nights/{{gameNightId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  { "location": "Chez Alice", "notes": "Pizza" }
+}
+
+assert {
+  res.status: eq 200
+  res.body.location: eq Chez Alice
+  res.body.notes: eq Pizza
+}

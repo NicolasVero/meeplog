@@ -1,0 +1,23 @@
+meta {
+  name: Aucun score (400)
+  type: http
+  seq: 15
+}
+
+post {
+  url: {{base}}/plays
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "gameNightId": {{setupNightId}},
+    "boardGameId": {{catanId}},
+    "scores": []
+  }
+}
+
+assert {
+  res.status: eq 400
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Soirée inexistante (404)
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{base}}/plays
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "gameNightId": 999999,
+    "boardGameId": {{catanId}},
+    "scores": [
+      { "playerId": {{aliceId}}, "score": 3 }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 404
+}

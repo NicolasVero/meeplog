@@ -1,0 +1,26 @@
+meta {
+  name: Remplacer tous les scores
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{base}}/plays/{{playId}}
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "scores": [
+      { "playerId": {{aliceId}}, "score": 12 },
+      { "playerId": {{bobId}}, "score": 15 }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.scores: length 2
+  res.body.scores[0].score: eq 15
+}

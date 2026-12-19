@@ -1,0 +1,27 @@
+meta {
+  name: Créer la soirée
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{base}}/game-nights
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "date": "2026-11-01T20:00:00Z",
+    "location": "Bruno",
+    "playerIds": [{{aliceId}}, {{bobId}}, {{charlieId}}]
+  }
+}
+
+vars:post-response {
+  setupNightId: res.body.id
+}
+
+assert {
+  res.status: eq 201
+}

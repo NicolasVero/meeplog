@@ -1,0 +1,15 @@
+meta {
+  name: Retirer un joueur absent de la soirée (404)
+  type: http
+  seq: 10
+}
+
+delete {
+  url: {{base}}/game-nights/{{gameNightId}}/players/{{charlieId}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}

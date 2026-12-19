@@ -1,0 +1,25 @@
+meta {
+  name: Joueur hors soirée (400)
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{base}}/plays
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "gameNightId": {{setupNightId}},
+    "boardGameId": {{catanId}},
+    "scores": [
+      { "playerId": {{outsiderId}}, "score": 3 }
+    ]
+  }
+}
+
+assert {
+  res.status: eq 400
+}
