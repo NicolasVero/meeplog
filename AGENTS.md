@@ -39,6 +39,7 @@ Le pre-commit lance le lint, la vérification du formatage, les tests du front e
 - Les types viennent des schémas via `z.infer`.
 - Pour une erreur métier, lancer `HttpError` : `errorHandler` gère la réponse.
 - Déclarer les routes fixes (`/leaderboard`) avant `/:id`.
+- Quand une route est ajoutée, modifiée ou supprimée, mettre à jour la collection Bruno dans `server/bruno`. Ses requêtes n'utilisent que des données créées par la collection (`setup`), jamais d'ids existants.
 - Les règles de victoire sont dans `server/src/common/scoring.ts`, avec un miroir côté front dans `src/utils/scoring.ts` : modifier les deux ensemble.
 
 ## Front
