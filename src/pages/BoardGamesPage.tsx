@@ -1,4 +1,5 @@
 import { useBoardGames } from '../api/board-games';
+import BoardGameRow from '../components/BoardGameRow';
 
 export default function BoardGamesPage() {
   const { data: boardGames, isPending, error } = useBoardGames();
@@ -14,7 +15,9 @@ export default function BoardGamesPage() {
   return (
     <ul>
       {boardGames.map((boardGame) => (
-        <li key={boardGame.id}>{boardGame.title}</li>
+        <li key={boardGame.id}>
+          <BoardGameRow boardGame={boardGame} />
+        </li>
       ))}
     </ul>
   );
