@@ -1,0 +1,935 @@
+openapi: 3.1.0
+info:
+  title: API Meeplog
+  version: 1.0.0
+  description: |
+    Carnet de soirées jeux de société : jeux, joueurs, soirées, parties, notes et classements.
+
+    - Aucune authentification, pagination ni filtre.
+    - Les dates sont renvoyées en texte ISO, en UTC.
+    - `PATCH` ne modifie que les champs envoyés. `null` vide un champ qui l'accepte.
+
+servers:
+  - url: http://localhost:4000
+    description: API en local
+
+# No authentication.
+security: []
+
+tags:
+  - name: Jeux
+    description: Les jeux saisis à la main ou importés de BoardGameGeek.
+  - name: Joueurs
+    description: Les participants et leurs statistiques.
+  - name: Notes
+    description: La note de 1 à 10 qu'un joueur donne à un jeu, une seule par joueur et par jeu.
+  - name: Soirées
+    description: Une date, un lieu, des joueurs présents et des parties.
+  - name: Parties
+    description: Un jeu joué pendant une soirée. Pour lister les parties, lire la soirée.
+  - name: BoardGameGeek
+    description: Recherche et import. Le serveur espace ses appels à BGG de 2,5 secondes.
+
+paths:
+  /board-games:
+    get:
+      tags: [Jeux]
+      operationId: listBoardGames
+      summary: Lister tous les jeux
+      description: Triés par titre.
+      responses:
+        '200':
+          description: Les jeux
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/BoardGame' } }
+    post:
+      tags: [Jeux]
+      operationId: createBoardGame
+      summary: Créer un jeu
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateBoardGameInput' }
+            example: { title: Catan, minPlayers: 3, maxPlayers: 4 }
+      responses:
+        '201':
+          description: Le jeu créé
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BoardGame' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409':
+          description: Un autre jeu a déjà ce `bggId`
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+  /board-games/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Jeux]
+      operationId: getBoardGame
+      summary: Lire un jeu
+      responses:
+        '200':
+          description: Le jeu
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BoardGame' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Jeux]
+      operationId: updateBoardGame
+      summary: Modifier un jeu
+      description: Changer `scoringMode` peut modifier les vainqueurs des parties déjà jouées.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateBoardGameInput' }
+            example: { scoringMode: COOPERATIVE }
+      responses:
+        '200':
+          description: Le jeu modifié
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BoardGame' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: >-
+            `bggId` déjà utilisé, ou passage à une règle avec score alors que des parties n'en ont pas
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    delete:
+      tags: [Jeux]
+      operationId: deleteBoardGame
+      summary: Supprimer un jeu
+      description: Supprime aussi les notes que les joueurs lui ont données.
+      responses:
+        '204': { $ref: '#/components/responses/NoContent' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Le jeu a déjà été joué
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+  /board-games/{id}/stats:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Jeux]
+      operationId: getBoardGameStats
+      summary: Statistiques d'un jeu
+      responses:
+        '200':
+          description: Les notes, les soirées et les joueurs liés au jeu
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BoardGameStats' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /players:
+    get:
+      tags: [Joueurs]
+      operationId: listPlayers
+      summary: Lister tous les joueurs
+      description: Triés par nom.
+      responses:
+        '200':
+          description: Les joueurs
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Player' } }
+    post:
+      tags: [Joueurs]
+      operationId: createPlayer
+      summary: Créer un joueur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlayerInput' }
+      responses:
+        '201':
+          description: Le joueur créé
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Player' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /players/leaderboard:
+    get:
+      tags: [Joueurs]
+      operationId: getLeaderboard
+      summary: Classement général
+      description: >-
+        Le meilleur en premier. Les jeux coopératifs ne comptent pas, et un joueur sans partie compétitive
+        n'apparaît pas.
+      responses:
+        '200':
+          description: Le classement
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/LeaderboardEntry' } }
+
+  /players/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Joueurs]
+      operationId: getPlayer
+      summary: Lire un joueur
+      responses:
+        '200':
+          description: Le joueur
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Player' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Joueurs]
+      operationId: updatePlayer
+      summary: Renommer un joueur
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PlayerInput' }
+      responses:
+        '200':
+          description: Le joueur modifié
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Player' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Joueurs]
+      operationId: deletePlayer
+      summary: Supprimer un joueur
+      description: Supprime aussi ses notes.
+      responses:
+        '204': { $ref: '#/components/responses/NoContent' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Le joueur a déjà participé à une soirée
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+  /players/{id}/games:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Joueurs]
+      operationId: listPlayedGames
+      summary: Jeux joués par un joueur
+      description: Du plus joué au moins joué.
+      responses:
+        '200':
+          description: Les jeux joués
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/PlayedGame' } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /players/{id}/rivals:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Joueurs]
+      operationId: listRivals
+      summary: Face-à-face d'un joueur
+      description: Son bilan contre chaque adversaire, hors jeux coopératifs.
+      responses:
+        '200':
+          description: Les adversaires, du plus au moins affronté
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Rival' } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /players/{id}/ratings:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Notes]
+      operationId: listPlayerRatings
+      summary: Notes d'un joueur
+      description: De la meilleure à la moins bonne.
+      responses:
+        '200':
+          description: Les notes
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Rating' } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /players/{id}/ratings/{boardGameId}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+      - name: boardGameId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    put:
+      tags: [Notes]
+      operationId: rateBoardGame
+      summary: Donner ou changer une note
+      description: Crée la note, ou la remplace si elle existe déjà.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [value]
+              properties:
+                value: { type: integer, minimum: 1, maximum: 10, examples: [8] }
+      responses:
+        '200':
+          description: La note enregistrée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Rating' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409':
+          description: Le joueur ou le jeu n'existe pas
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    delete:
+      tags: [Notes]
+      operationId: deleteRating
+      summary: Supprimer une note
+      responses:
+        '204': { $ref: '#/components/responses/NoContent' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /game-nights:
+    get:
+      tags: [Soirées]
+      operationId: listGameNights
+      summary: Lister toutes les soirées
+      description: De la plus récente à la plus ancienne, sans le détail des parties.
+      responses:
+        '200':
+          description: Les soirées
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/GameNightSummary' } }
+    post:
+      tags: [Soirées]
+      operationId: createGameNight
+      summary: Créer une soirée
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateGameNightInput' }
+      responses:
+        '201':
+          description: La soirée créée, sans partie
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GameNight' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409':
+          description: Un des joueurs n'existe pas
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+  /game-nights/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Soirées]
+      operationId: getGameNight
+      summary: Lire une soirée complète
+      description: Avec ses joueurs, ses parties et leurs scores.
+      responses:
+        '200':
+          description: La soirée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GameNight' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Soirées]
+      operationId: updateGameNight
+      summary: Modifier une soirée
+      description: Les joueurs se gèrent avec `/game-nights/{id}/players/{playerId}`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateGameNightInput' }
+            example: { location: Chez Alice }
+      responses:
+        '200':
+          description: La soirée modifiée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GameNight' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Soirées]
+      operationId: deleteGameNight
+      summary: Supprimer une soirée
+      description: Supprime aussi toutes ses parties et leurs scores.
+      responses:
+        '204': { $ref: '#/components/responses/NoContent' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /game-nights/{id}/players/{playerId}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+      - name: playerId
+        in: path
+        required: true
+        schema: { type: integer, minimum: 1 }
+    post:
+      tags: [Soirées]
+      operationId: addPlayerToGameNight
+      summary: Ajouter un joueur à une soirée
+      responses:
+        '204': { $ref: '#/components/responses/NoContent' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409':
+          description: Le joueur est déjà présent, ou le joueur ou la soirée n'existe pas
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    delete:
+      tags: [Soirées]
+      operationId: removePlayerFromGameNight
+      summary: Retirer un joueur d'une soirée
+      responses:
+        '204': { $ref: '#/components/responses/NoContent' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Le joueur a un score dans une partie de cette soirée
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+  /plays:
+    post:
+      tags: [Parties]
+      operationId: createPlay
+      summary: Enregistrer une partie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreatePlayInput' }
+            examples:
+              avecScores:
+                summary: Jeu avec scores
+                value: { gameNightId: 1, boardGameId: 3, scores: [{ playerId: 1, score: 10 }, { playerId: 2, score: 7 }] }
+              sansScore:
+                summary: Vainqueur désigné ou jeu coopératif
+                value: { gameNightId: 1, boardGameId: 4, scores: [{ playerId: 1, won: true }, { playerId: 2, won: true }] }
+      responses:
+        '201':
+          description: La partie créée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Play' }
+        '400': { $ref: '#/components/responses/InvalidPlay' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /plays/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Parties]
+      operationId: getPlay
+      summary: Lire une partie
+      responses:
+        '200':
+          description: La partie
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Play' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Parties]
+      operationId: updatePlay
+      summary: Modifier une partie
+      description: >-
+        `scores` remplace toute la liste : renvoyer aussi les joueurs dont le résultat ne change pas.
+        Une partie ne peut pas changer de soirée.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdatePlayInput' }
+      responses:
+        '200':
+          description: La partie modifiée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Play' }
+        '400': { $ref: '#/components/responses/InvalidPlay' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Parties]
+      operationId: deletePlay
+      summary: Supprimer une partie
+      description: Supprime aussi ses scores.
+      responses:
+        '204': { $ref: '#/components/responses/NoContent' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /bgg/config:
+    get:
+      tags: [BoardGameGeek]
+      operationId: getBggConfig
+      summary: Pseudo BGG configuré
+      responses:
+        '200':
+          description: Le pseudo dont la collection est synchronisée, `null` s'il n'est pas configuré
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [username]
+                properties:
+                  username: { type: [string, 'null'] }
+
+  /bgg/search:
+    get:
+      tags: [BoardGameGeek]
+      operationId: searchBgg
+      summary: Chercher un jeu sur BGG
+      description: Au plus 20 résultats, les titres les plus proches en premier.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, minLength: 2 }
+          example: catan
+      responses:
+        '200':
+          description: Les résultats
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/BggSearchResult' } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '502': { $ref: '#/components/responses/BggRejected' }
+        '503': { $ref: '#/components/responses/BggNotConfigured' }
+        '504': { $ref: '#/components/responses/BggBusy' }
+
+  /bgg/games/{id}:
+    get:
+      tags: [BoardGameGeek]
+      operationId: getBggGame
+      summary: Fiche BGG d'un jeu
+      description: Rien n'est enregistré dans la base.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: L'id BGG, pas celui de la base
+          schema: { type: integer, minimum: 1 }
+          example: 13
+      responses:
+        '200':
+          description: La fiche
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BggGame' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '502': { $ref: '#/components/responses/BggRejected' }
+        '503': { $ref: '#/components/responses/BggNotConfigured' }
+        '504': { $ref: '#/components/responses/BggBusy' }
+
+  /bgg/sync:
+    post:
+      tags: [BoardGameGeek]
+      operationId: syncBggCollection
+      summary: Importer la collection BGG
+      description: Ajoute ou met à jour les jeux possédés par le pseudo configuré. Aucun jeu n'est supprimé.
+      responses:
+        '200':
+          description: Le bilan de la synchronisation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BggSyncReport' }
+        '502': { $ref: '#/components/responses/BggRejected' }
+        '503': { $ref: '#/components/responses/BggNotConfigured' }
+        '504': { $ref: '#/components/responses/BggBusy' }
+
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+
+  responses:
+    NoContent:
+      description: Réussi, sans contenu
+    BadRequest:
+      description: Id, paramètres ou données invalides
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: Invalid body, details: [{ path: name, message: 'Invalid input' }] }
+    InvalidPlay:
+      description: >-
+        Données invalides, joueur absent de la soirée, score manquant, ou `won` différent selon les joueurs
+        dans un jeu coopératif
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    NotFound:
+      description: La ressource n'existe pas
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    BggRejected:
+      description: BGG a refusé la demande
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    BggNotConfigured:
+      description: Le token BGG, ou le pseudo pour la synchronisation, n'est pas configuré sur le serveur
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    BggBusy:
+      description: BGG est occupé, réessayer plus tard
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        details:
+          description: Présent seulement si la validation a échoué
+          type: array
+          items:
+            type: object
+            required: [path, message]
+            properties:
+              path: { type: string }
+              message: { type: string }
+
+    ScoringMode:
+      description: |
+        Comment on désigne le vainqueur :
+
+        - `HIGHEST_WINS` : le plus haut score
+        - `LOWEST_WINS` : le plus bas score
+        - `WINNER_ONLY` : désigné à la main, sans score
+        - `COOPERATIVE` : toute l'équipe gagne ou perd ensemble
+      type: string
+      enum: [HIGHEST_WINS, LOWEST_WINS, WINNER_ONLY, COOPERATIVE]
+
+    BoardGame:
+      type: object
+      required:
+        - id
+        - title
+        - minPlayers
+        - maxPlayers
+        - description
+        - createdAt
+        - scoringMode
+        - bggId
+        - yearPublished
+        - playingTime
+        - thumbnailUrl
+        - imageUrl
+        - bggRating
+        - bggSyncedAt
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        minPlayers: { type: integer }
+        maxPlayers: { type: integer }
+        description: { type: [string, 'null'] }
+        createdAt: { type: string, format: date-time }
+        scoringMode: { $ref: '#/components/schemas/ScoringMode' }
+        bggId: { type: [integer, 'null'], description: Id sur BoardGameGeek }
+        yearPublished: { type: [integer, 'null'] }
+        playingTime: { type: [integer, 'null'], description: Durée en minutes }
+        thumbnailUrl: { type: [string, 'null'], description: Petite image }
+        imageUrl: { type: [string, 'null'], description: Grande image }
+        bggRating: { type: [number, 'null'], description: Note BGG sur 10 }
+        bggSyncedAt: { type: [string, 'null'], format: date-time }
+
+    BoardGameFields:
+      type: object
+      properties:
+        title: { type: string, minLength: 1 }
+        minPlayers: { type: integer, minimum: 1 }
+        maxPlayers: { type: integer, minimum: 1, description: Au moins égal à `minPlayers` }
+        description: { type: [string, 'null'] }
+        scoringMode: { $ref: '#/components/schemas/ScoringMode' }
+        bggId: { type: [integer, 'null'], minimum: 1, description: Unique }
+        yearPublished: { type: [integer, 'null'] }
+        playingTime: { type: [integer, 'null'], minimum: 0, description: Durée en minutes }
+        thumbnailUrl: { type: [string, 'null'], format: uri }
+        imageUrl: { type: [string, 'null'], format: uri }
+        bggRating: { type: [number, 'null'], minimum: 0, maximum: 10 }
+
+    CreateBoardGameInput:
+      description: '`scoringMode` vaut `HIGHEST_WINS` par défaut.'
+      allOf:
+        - $ref: '#/components/schemas/BoardGameFields'
+        - type: object
+          required: [title, minPlayers, maxPlayers]
+
+    UpdateBoardGameInput:
+      allOf:
+        - $ref: '#/components/schemas/BoardGameFields'
+        - type: object
+          minProperties: 1
+
+    BoardGameStats:
+      type: object
+      required: [averageRating, ratings, teamWins, gameNights, players]
+      properties:
+        averageRating: { type: [number, 'null'], description: "`null` si personne n'a noté le jeu" }
+        ratings:
+          description: De la meilleure à la moins bonne
+          type: array
+          items:
+            type: object
+            required: [value, updatedAt, player]
+            properties:
+              value: { type: integer, minimum: 1, maximum: 10 }
+              updatedAt: { type: string, format: date-time }
+              player: { $ref: '#/components/schemas/Player' }
+        teamWins:
+          description: Parties gagnées par l'équipe, `null` si le jeu n'est pas coopératif
+          type: [integer, 'null']
+        gameNights:
+          description: De la plus récente à la plus ancienne
+          type: array
+          items:
+            type: object
+            required: [id, date, location, playCount]
+            properties:
+              id: { type: integer }
+              date: { type: string, format: date-time }
+              location: { type: [string, 'null'] }
+              playCount: { type: integer, description: Parties de ce jeu pendant la soirée }
+        players:
+          description: De celui qui a le plus joué à celui qui a le moins joué
+          type: array
+          items:
+            type: object
+            required: [player, plays, wins]
+            properties:
+              player: { $ref: '#/components/schemas/Player' }
+              plays: { type: integer }
+              wins: { type: integer }
+
+    Player:
+      type: object
+      required: [id, name, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    PlayerInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, examples: [Alice] }
+
+    LeaderboardEntry:
+      type: object
+      required: [player, plays, wins, winRate]
+      properties:
+        player: { $ref: '#/components/schemas/Player' }
+        plays: { type: integer }
+        wins: { type: integer }
+        winRate: { type: number, minimum: 0, maximum: 1, description: 'De 0 à 1, pas en pourcentage' }
+
+    PlayedGame:
+      type: object
+      required: [boardGame, plays, wins, lastPlayedAt]
+      properties:
+        boardGame: { $ref: '#/components/schemas/BoardGame' }
+        plays: { type: integer }
+        wins: { type: integer }
+        lastPlayedAt: { type: string, format: date-time }
+
+    Rival:
+      type: object
+      required: [opponent, plays, wins, losses, ties]
+      properties:
+        opponent: { $ref: '#/components/schemas/Player' }
+        plays: { type: integer, description: Parties jouées ensemble }
+        wins: { type: integer, description: 'Parties finies devant cet adversaire, même sans les gagner' }
+        losses: { type: integer, description: Parties finies derrière lui }
+        ties: { type: integer }
+
+    Rating:
+      type: object
+      required: [value, updatedAt, boardGame]
+      properties:
+        value: { type: integer, minimum: 1, maximum: 10 }
+        updatedAt: { type: string, format: date-time }
+        boardGame: { $ref: '#/components/schemas/BoardGame' }
+
+    GameNight:
+      type: object
+      required: [id, date, location, notes, createdAt, players, plays]
+      properties:
+        id: { type: integer }
+        date: { type: string, format: date-time }
+        location: { type: [string, 'null'] }
+        notes: { type: [string, 'null'] }
+        createdAt: { type: string, format: date-time }
+        players:
+          description: Triés par nom
+          type: array
+          items: { $ref: '#/components/schemas/Player' }
+        plays:
+          description: Dans l'ordre d'ajout
+          type: array
+          items: { $ref: '#/components/schemas/Play' }
+
+    GameNightSummary:
+      description: Une soirée avec le nombre de parties, sans leur détail
+      type: object
+      required: [id, date, location, notes, createdAt, players, playCount]
+      properties:
+        id: { type: integer }
+        date: { type: string, format: date-time }
+        location: { type: [string, 'null'] }
+        notes: { type: [string, 'null'] }
+        createdAt: { type: string, format: date-time }
+        players:
+          description: Triés par nom
+          type: array
+          items: { $ref: '#/components/schemas/Player' }
+        playCount: { type: integer }
+
+    CreateGameNightInput:
+      type: object
+      required: [date, playerIds]
+      properties:
+        date: { type: string, format: date-time, examples: ['2026-11-01T20:00:00Z'] }
+        location: { type: [string, 'null'], minLength: 1 }
+        notes: { type: [string, 'null'] }
+        playerIds:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items: { type: integer, minimum: 1 }
+
+    UpdateGameNightInput:
+      type: object
+      minProperties: 1
+      properties:
+        date: { type: string, format: date-time }
+        location: { type: [string, 'null'], minLength: 1 }
+        notes: { type: [string, 'null'] }
+
+    Play:
+      type: object
+      required: [id, gameNightId, createdAt, boardGame, scores]
+      properties:
+        id: { type: integer }
+        gameNightId: { type: integer }
+        createdAt: { type: string, format: date-time }
+        boardGame: { $ref: '#/components/schemas/BoardGame' }
+        scores:
+          description: Un élément par joueur
+          type: array
+          items:
+            type: object
+            required: [player, score, won]
+            properties:
+              player: { $ref: '#/components/schemas/Player' }
+              score: { type: [integer, 'null'], description: '`null` pour les jeux sans score' }
+              won:
+                type: boolean
+                description: >-
+                  Compte seulement pour `WINNER_ONLY` et `COOPERATIVE`. Pour un jeu avec scores, il n'indique
+                  pas le vainqueur : comparer les scores selon `scoringMode`.
+
+    ScoreInput:
+      description: Un seul élément par joueur
+      type: object
+      required: [playerId]
+      properties:
+        playerId: { type: integer, minimum: 1, description: Un joueur présent à la soirée }
+        score: { type: [integer, 'null'], description: 'Obligatoire pour un jeu avec scores, ignoré sinon' }
+        won:
+          type: boolean
+          description: >-
+            Pour `WINNER_ONLY` et `COOPERATIVE`, ignoré sinon. Identique pour tous dans un jeu coopératif.
+
+    CreatePlayInput:
+      type: object
+      required: [gameNightId, boardGameId, scores]
+      properties:
+        gameNightId: { type: integer, minimum: 1 }
+        boardGameId: { type: integer, minimum: 1 }
+        scores:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/ScoreInput' }
+
+    UpdatePlayInput:
+      type: object
+      minProperties: 1
+      properties:
+        boardGameId: { type: integer, minimum: 1 }
+        scores:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/ScoreInput' }
+
+    BggSearchResult:
+      type: object
+      required: [bggId, name, yearPublished]
+      properties:
+        bggId: { type: integer }
+        name: { type: string }
+        yearPublished: { type: [integer, 'null'] }
+
+    BggGame:
+      type: object
+      required:
+        - bggId
+        - title
+        - minPlayers
+        - maxPlayers
+        - description
+        - yearPublished
+        - playingTime
+        - thumbnailUrl
+        - imageUrl
+        - bggRating
+      properties:
+        bggId: { type: integer }
+        title: { type: string }
+        minPlayers: { type: integer }
+        maxPlayers: { type: integer }
+        description: { type: [string, 'null'] }
+        yearPublished: { type: [integer, 'null'] }
+        playingTime: { type: [integer, 'null'] }
+        thumbnailUrl: { type: [string, 'null'] }
+        imageUrl: { type: [string, 'null'] }
+        bggRating: { type: [number, 'null'] }
+
+    BggSyncReport:
+      type: object
+      required: [username, total, created, updated]
+      properties:
+        username: { type: string }
+        total: { type: integer }
+        created: { type: integer }
+        updated: { type: integer }

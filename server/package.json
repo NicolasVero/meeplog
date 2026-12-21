@@ -13,7 +13,8 @@
     "db:seed": "prisma db seed",
     "db:reset": "prisma migrate reset",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "openapi": "npx @scalar/cli document serve openapi.yaml --watch --port 4001"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
