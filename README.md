@@ -6,7 +6,7 @@ Carnet de soirées jeux de société : on enregistre les soirées, les jeux jou�
 
 | Partie | Technos |
 | --- | --- |
-| Front (`/`) | React 19, Vite, TypeScript, Mantine 9 (core, form, dates, modals, notifications), TanStack Query, React Router |
+| Front (`/`) | React 19, Vite, TypeScript, Mantine 9 (core), TanStack Query, React Router |
 | API (`/server`) | Express 5, Zod, Prisma, PostgreSQL |
 
 ## Démarrer
@@ -60,20 +60,15 @@ Pour tout exécuter en ligne de commande, depuis `server/bruno` : `npx @usebruno
 
 ## Organisation du front
 
+Le front est en cours de reconstruction. La version complète précédente est sur la branche `STABLE_v1`.
+
 ```
 src/
-  api/          client fetch, types, query options et mutations par ressource
-  components/   formulaires (GameNightFields, PlayForm, PlayerForm, BoardGameForm) et composants d'affichage
-  pages/        une page par route
-  utils/        dates, statistiques (victoires, classements), notifications et confirmations
+  main.tsx        point d'entrée, fournisseurs (Mantine, TanStack Query, routeur)
+  App.tsx         routes
+  theme.ts        thème Mantine
+  api/client.ts   appels HTTP vers l'API
 ```
-
-Conventions :
-
-- Les formulaires utilisent `@mantine/form`, avec des fonctions pures `validate`, `toInput` et `toFormValues` définies hors du composant.
-- Un même formulaire sert à la création et à la modification : il reçoit l'entité en prop optionnelle.
-- Les pages de détail chargent la donnée, puis montent le formulaire une fois qu'elle est disponible, ce qui évite un `useEffect` pour initialiser les valeurs.
-- Après une mutation, on invalide les query keys de la ressource concernée.
 
 ## Licence
 

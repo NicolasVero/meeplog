@@ -6,6 +6,14 @@ Deux packages npm indépendants, chacun avec son `package.json` :
 - `/` : front React 19, Vite, Mantine, TanStack Query, React Router
 - `/server` : API Express 5, Zod, Prisma, PostgreSQL
 
+## Mode d'apprentissage
+
+Le front est reconstruit de zéro par l'utilisateur, pour comprendre le projet. L'ancienne version est sur la branche `STABLE_v1`, à ne jamais modifier.
+
+- Expliquer, donner des indices et relire, mais n'écrire ou ne modifier du code que si l'utilisateur le demande explicitement.
+- Avancer par petites étapes, sans ajouter de fonctionnalité ni d'abstraction non demandée.
+- Ne pas recopier le code de `STABLE_v1` sans demande explicite.
+
 ## Commandes
 
 Node : version du `.nvmrc`. Base de données : `docker compose up -d`.
@@ -40,14 +48,15 @@ Le pre-commit lance le lint, la vérification du formatage, les tests du front e
 - Pour une erreur métier, lancer `HttpError` : `errorHandler` gère la réponse.
 - Déclarer les routes fixes (`/leaderboard`) avant `/:id`.
 - Quand une route est ajoutée, modifiée ou supprimée, mettre à jour la collection Bruno dans `server/bruno`. Ses requêtes n'utilisent que des données créées par la collection (`setup`), jamais d'ids existants.
-- Les règles de victoire sont dans `server/src/common/scoring.ts`, avec un miroir côté front dans `src/utils/scoring.ts` : modifier les deux ensemble.
+- Les règles de victoire sont dans `server/src/common/scoring.ts`, sans miroir côté front pour l'instant. Si le front en recrée un, modifier les deux ensemble.
 
 ## Front
 
 - Appels API dans `src/api`, un fichier par ressource, jamais de `fetch` dans un composant.
 - Après une mutation, invalider les query keys de la ressource.
-- `src/api/types.ts` est écrit à la main : le mettre à jour quand l'API change.
-- Formulaires avec `@mantine/form`, logique pure dans `*.logic.ts`, testée dans `tests/`.
+- Les types de l'API sont écrits à la main côté front : les mettre à jour quand l'API change.
+- HTML et CSS (`*.module.css`) pour la structure, Mantine pour les composants pénibles à refaire.
+- Logique pure dans `*.logic.ts`, testée dans `tests/`.
 - Un même formulaire sert à créer et à modifier.
 
 ## Règles

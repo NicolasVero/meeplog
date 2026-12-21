@@ -7,6 +7,7 @@ export default defineConfig({
   plugins: [react()],
   test: {
     include: ['tests/**/*.test.ts'], // server/ has its own Vitest setup
+    passWithNoTests: true, // the front end is being rebuilt from scratch
   },
   server: {
     proxy: {
