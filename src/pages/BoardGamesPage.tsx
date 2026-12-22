@@ -6,7 +6,7 @@ import './BoardGamesPage.css';
 
 export default function BoardGamesPage() {
   const { data: boardGames, isPending, error } = useBoardGames();
-  const [view, setView] = useState<'grid' | 'list'>('grid');
+  const [view, setView] = useState<'grid' | 'list'>('list');
 
   if (isPending) {
     return <p>Loading</p>;

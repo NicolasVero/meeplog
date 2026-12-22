@@ -1,0 +1,29 @@
+.board-game-row {
+  text-decoration: none;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+
+  .aa {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 20%;
+
+    h2 {
+      font-size: 1rem;
+    }
+
+    img {
+      width: 42px;
+      height: 42px;
+      aspect-ratio: 1/1;
+    }
+  }
+
+  .description {
+    /* max-width: 40%; */
+    flex: 1;
+  }
+}
