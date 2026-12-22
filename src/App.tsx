@@ -3,17 +3,20 @@ import BoardGamesPage from './pages/BoardGamesPage';
 import BoardGamePage from './pages/BoardGamePage';
 import Header from './components/Header';
 import PlayersPage from './pages/PlayersPage';
+import './App.css';
 
 export default function App() {
   return (
     <>
       <Header />
-      <Routes>
-        <Route index element={<h1>Meeplog</h1>} />
-        <Route path="board-games" element={<BoardGamesPage />} />
-        <Route path="board-games/:id" element={<BoardGamePage />} />
-        <Route path="players" element={<PlayersPage />} />
-      </Routes>
+      <main>
+        <Routes>
+          <Route index element={<h1>Meeplog</h1>} />
+          <Route path="board-games" element={<BoardGamesPage />} />
+          <Route path="board-games/:id" element={<BoardGamePage />} />
+          <Route path="players" element={<PlayersPage />} />
+        </Routes>
+      </main>
     </>
   );
 }

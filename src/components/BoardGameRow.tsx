@@ -10,6 +10,9 @@ export default function BoardGameRow({ boardGame }: Props) {
     <Link to={`/board-games/${boardGame.id}`}>
       {boardGame.title}
       {boardGame.thumbnailUrl && <img src={boardGame.thumbnailUrl} alt="" loading="lazy" />}
+      {boardGame.description}
+      {boardGame.maxPlayers}
+      {boardGame.minPlayers}
     </Link>
   );
 }

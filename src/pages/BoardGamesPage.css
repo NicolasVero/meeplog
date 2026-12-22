@@ -1,0 +1,21 @@
+.board-games-page {
+  .listing {
+    list-style-type: none;
+    padding: 0;
+
+    &[data-view='list'] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    &[data-view='grid'] {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 32px;
+    }
+
+    & > li {
+      height: fit-content;
+    }
+  }
+}
