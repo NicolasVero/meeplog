@@ -8,3 +8,10 @@ export function useBoardGames() {
     queryFn: () => api.get<BoardGame[]>('/board-games'),
   });
 }
+
+export function useBoardGame(id: number) {
+  return useQuery({
+    queryKey: ['board-games', id],
+    queryFn: () => api.get<BoardGame>(`/board-games/${id}`),
+  });
+}
