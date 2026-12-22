@@ -55,7 +55,8 @@ Le pre-commit lance le lint, la vérification du formatage, les tests du front e
 - Appels API dans `src/api`, un fichier par ressource, jamais de `fetch` dans un composant.
 - Après une mutation, invalider les query keys de la ressource.
 - Les types de l'API sont écrits à la main côté front : les mettre à jour quand l'API change.
-- HTML et CSS (`*.module.css`) pour la structure, Mantine pour les composants pénibles à refaire.
+- HTML et CSS pour la structure, Mantine pour les composants pénibles à refaire.
+- Un fichier `.css` à côté de chaque composant ou page, importé par lui. Une classe racine unique, au nom du composant (`header`, `board-game-row`), et les autres classes imbriquées dedans.
 - Logique pure dans `*.logic.ts`, testée dans `tests/`.
 - Un même formulaire sert à créer et à modifier.
 

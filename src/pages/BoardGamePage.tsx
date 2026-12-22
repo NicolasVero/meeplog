@@ -13,5 +13,13 @@ export default function BoardGamePage() {
     return <p>Error</p>;
   }
 
-  return <p>{boardGame.title}</p>;
+  return (
+    <>
+      {boardGame.thumbnailUrl && <img src={boardGame.thumbnailUrl} alt="" />}
+      <p>{boardGame.title}</p>
+
+      <p>{boardGame.bggRating}</p>
+      <p>{boardGame.description}</p>
+    </>
+  );
 }

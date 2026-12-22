@@ -1,0 +1,13 @@
+header {
+  background-color: grey;
+
+  nav {
+    height: 64px;
+    display: flex;
+    align-items: center;
+
+    img {
+      height: 42px;
+    }
+  }
+}
