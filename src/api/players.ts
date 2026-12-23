@@ -8,3 +8,10 @@ export function usePlayers() {
     queryFn: () => api.get<Player[]>('/players'),
   });
 }
+
+export function usePlayer(id: number) {
+  return useQuery({
+    queryKey: ['players', id],
+    queryFn: () => api.get<Player>(`/players/${id}`),
+  });
+}

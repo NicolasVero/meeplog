@@ -1,16 +1,18 @@
 import { useParams } from 'react-router';
 import { useBoardGame } from '../api/board-games';
+import Loading from '../components/ui/Loading';
+import Error from '../components/ui/Error';
 
 export default function BoardGamePage() {
   const id = Number(useParams().id);
   const { data: boardGame, isPending, error } = useBoardGame(id);
 
   if (isPending) {
-    return <p>Loading</p>;
+    return <Loading />;
   }
 
   if (error) {
-    return <p>Error</p>;
+    return <Error />;
   }
 
   return (

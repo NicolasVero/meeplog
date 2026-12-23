@@ -5,6 +5,8 @@ import BoardGameCard from '../components/BoardGameCard';
 import './BoardGamesPage.css';
 import { Input } from '@mantine/core';
 import Icon from '../components/ui/Icon';
+import Loading from '../components/ui/Loading';
+import Error from '../components/ui/Error';
 
 export default function BoardGamesPage() {
   const { data: boardGames, isPending, error } = useBoardGames();
@@ -12,11 +14,11 @@ export default function BoardGamesPage() {
   const [searchTerm, setSearchTerm] = useState('');
 
   if (isPending) {
-    return <p>Loading</p>;
+    return <Loading />;
   }
 
   if (error) {
-    return <p>Error: {error.message}</p>;
+    return <Error />;
   }
 
   const filteredBoardGames = boardGames.filter((boardGame) => {

@@ -4,6 +4,7 @@ import BoardGamePage from './pages/BoardGamePage';
 import Header from './components/Header';
 import PlayersPage from './pages/PlayersPage';
 import './App.css';
+import PlayerPage from './pages/PlayerPage';
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
           <Route path="board-games" element={<BoardGamesPage />} />
           <Route path="board-games/:id" element={<BoardGamePage />} />
           <Route path="players" element={<PlayersPage />} />
+          <Route path="players/:id" element={<PlayerPage />} />
         </Routes>
       </main>
     </>
