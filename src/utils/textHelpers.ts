@@ -10,10 +10,10 @@ export function limitText(text?: string | null, limit = 200): string {
   return text.slice(0, limit).trimEnd() + '...';
 }
 
-export function capitalize(text?: string | null): string {
-  if (!text) {
-    return '';
-  }
+// export function capitalize(text?: string | null): string {
+//   if (!text) {
+//     return '';
+//   }
 
-  return text[0].toUpperCase() + text.slice(1, text.length);
-}
+//   return text[0].toUpperCase() + text.slice(1, text.length);
+// }
